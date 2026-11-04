@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Royal Bank of Varstika | Economic Dashboard & Valuation Tracker</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        swe: {
+                            blue: '#0052B4',
+                            'blue-dark': '#002B66',
+                            'blue-deep': '#03132B',
+                            gold: '#FFCD00',
+                            'gold-hover': '#E6B800',
+                            'gold-light': '#FFE775',
+                        },
+                        glass: {
+                            bg: 'rgba(7, 24, 52, 0.65)',
+                            border: 'rgba(255, 205, 0, 0.12)',
+                            card: 'rgba(255, 255, 255, 0.04)',
+                            'card-hover': 'rgba(255, 255, 255, 0.08)',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at 10% 10%, #061e40 0%, #020b18 60%, #01060e 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+        .glass-panel {
+            background: rgba(7, 26, 56, 0.55);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        .glass-panel-gold {
+            background: linear-gradient(135deg, rgba(0, 82, 180, 0.25) 0%, rgba(255, 205, 0, 0.08) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 205, 0, 0.25);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(12px);
+        }
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 205, 0, 0.3);
+        }
+        .text-gold-gradient {
+            background: linear-gradient(135deg, #FFFFFF 0%, #FFCD00 60%, #E6B800 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(2, 11, 24, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 205, 0, 0.3);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 205, 0, 0.6);
+        }
+    </style>
+</head>
+<body class="p-3 sm:p-5 flex justify-center items-center">
+
+    <!-- MAIN DASHBOARD CONTAINER -->
+    <div class="w-full max-w-[1550px] min-h-[92vh] glass-panel rounded-3xl overflow-hidden flex flex-col lg:flex-row border border-white/10 shadow-2xl relative">
+        
+        <!-- 1. LEFT SIDEBAR (Sleek Icon Navigation inspired by designs) -->
+        <aside class="w-full lg:w-20 bg-swe-blue-deep/90 border-r border-white/5 flex lg:flex-col items-center justify-between p-4 z-20">
+            <!-- Brand Logo -->
+            <div class="flex items-center space-x-3 lg:space-x-0 lg:flex-col lg:space-y-6">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-swe-blue to-swe-gold p-[2px] shadow-lg shadow-swe-blue/40 flex items-center justify-center">
+                    <div class="w-full h-full bg-swe-blue-deep rounded-[14px] flex items-center justify-center">
+                        <span class="font-bold text-swe-gold text-2xl tracking-tighter">𝒱</span>
+                    </div>
+                </div>
+                <div class="lg:hidden text-left">
+                    <h1 class="font-bold text-white text-base">VARSTIKA</h1>
+                    <p class="text-[10px] text-swe-gold">Sovereign Treasury</p>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex lg:flex-col space-x-2 lg:space-x-0 lg:space-y-4 my-2 lg:my-auto">
+                <button class="w-10 h-10 rounded-xl bg-swe-gold text-swe-blue-deep flex items-center justify-center shadow-lg shadow-swe-gold/20 transition-all font-bold">
+                    <i class="fas fa-chart-line text-lg"></i>
+                </button>
+                <button onclick="scrollToSection('sim-section')" class="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-swe-gold flex items-center justify-center transition-all">
+                    <i class="fas fa-coins text-lg"></i>
+                </button>
+                <button onclick="scrollToSection('converter-section')" class="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-swe-gold flex items-center justify-center transition-all">
+                    <i class="fas fa-calculator text-lg"></i>
+                </button>
+                <button onclick="scrollToSection('ledger-section')" class="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-swe-gold flex items-center justify-center transition-all">
+                    <i class="fas fa-list-check text-lg"></i>
+                </button>
+            </nav>
+
+            <!-- User/Profile & Refresh -->
+            <div class="flex lg:flex-col items-center space-x-3 lg:space-x-0 lg:space-y-4">
+                <button onclick="fetchForexRates(true)" title="Force Refresh Forex" class="w-10 h-10 rounded-xl bg-white/5 hover:bg-swe-gold/20 text-slate-300 hover:text-swe-gold border border-white/5 flex items-center justify-center transition-all">
+                    <i class="fas fa-sync-alt text-sm" id="refresh-icon"></i>
+                </button>
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-swe-gold to-white p-[1px]">
+                    <div class="w-full h-full bg-swe-blue rounded-[11px] flex items-center justify-center text-white text-xs font-bold">
+                        VK
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 2. MAIN CONTENT AREA -->
+        <div class="flex-1 flex flex-col overflow-y-auto p-4 sm:p-7 space-y-6">
+            
+            <!-- TOP BAR HEADER -->
+            <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-white/5">
+                <div>
+                    <div class="flex items-center space-x-3">
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Varstika Economic Hub</h1>
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-swe-gold/10 text-swe-gold border border-swe-gold/20">Option A Model</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-1">Real-time monetary valuation, liquidity reserve metrics, and FX exchange feed</p>
+                </div>
+
+                <!-- Quick Timers & Live Status -->
+                <div class="flex items-center space-x-3 text-xs">
+                    <div class="glass-card px-3 py-2 rounded-xl border border-white/5 flex items-center space-x-2 text-slate-300 font-mono">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span class="text-slate-400">12 AM Midnight Reset:</span>
+                        <span id="countdown-clock" class="text-swe-gold font-bold">--:--:--</span>
+                    </div>
+                    <div class="glass-card px-3 py-2 rounded-xl border border-white/5 flex items-center space-x-2 font-mono text-slate-300">
+                        <i class="fas fa-clock text-swe-gold text-xs"></i>
+                        <span id="last-updated-time" class="text-[11px]">Updated: Just now</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- HERO SECTION (Featured Banner + Wave Chart Reference Style) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Main Valuation Hero Card (8 Cols) -->
+                <div class="lg:col-span-8 glass-panel-gold rounded-3xl p-6 relative overflow-hidden flex flex-col justify-between">
+                    
+                    <!-- Background Soft Glow Accent -->
+                    <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-swe-gold/10 blur-3xl pointer-events-none"></div>
+
+                    <!-- Top row info -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 z-10">
+                        <div>
+                            <span class="text-xs font-semibold text-swe-gold uppercase tracking-wider">Anchor Currency Valuation</span>
+                            <div class="flex items-baseline space-x-3 mt-1">
+                                <h2 class="text-4xl sm:text-5xl font-extrabold text-white font-mono tracking-tight">1 𝒱 = 10.00 <span class="text-swe-gold text-2xl font-bold">PHP</span></h2>
+                                <span class="text-xs px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 font-mono font-medium border border-emerald-500/30">
+                                    <i class="fas fa-lock text-[10px] mr-1"></i> Fixed Peg
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Secondary Rates Pills -->
+                        <div class="flex flex-wrap gap-2 text-xs font-mono">
+                            <div class="bg-black/30 backdrop-blur-md px-3 py-2 rounded-xl border border-white/10">
+                                <span class="text-slate-400 block text-[10px]">USD Value</span>
+                                <span id="hero-usd" class="text-white font-bold text-sm">$0.0000</span>
+                            </div>
+                            <div class="bg-black/30 backdrop-blur-md px-3 py-2 rounded-xl border border-white/10">
+                                <span class="text-slate-400 block text-[10px]">EUR Value</span>
+                                <span id="hero-eur" class="text-white font-bold text-sm">€0.0000</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Smooth Wave Chart Simulation (Matching attached image reference) -->
+                    <div class="mt-6 z-10 relative">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-slate-300">Live Valuation Curve (Cross-Forex Drift)</span>
+                            <div class="flex items-center space-x-2 text-[11px] font-mono text-slate-400">
+                                <span class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-swe-gold inline-block mr-1"></span> Varstika / USD</span>
+                                <span class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-swe-blue inline-block mr-1"></span> PHP Baseline</span>
+                            </div>
+                        </div>
+                        <div class="w-full h-36 relative">
+                            <canvas id="waveChart" class="w-full h-full block"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Stats Bar inside Hero -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-4 border-t border-white/10 text-xs font-mono z-10">
+                        <div>
+                            <span class="text-slate-400 text-[10px] block">Reserve Allocation</span>
+                            <span class="text-emerald-400 font-bold text-sm">99.50%</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 text-[10px] block">Crown Seigniorage</span>
+                            <span class="text-swe-gold font-bold text-sm">0.50% (₱0.05)</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 text-[10px] block">Minting Standard</span>
+                            <span class="text-white font-bold text-sm">Option A</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 text-[10px] block">Forex Base</span>
+                            <span class="text-swe-gold font-bold text-sm" id="hero-usd-php">1 USD = -- PHP</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Multi-Forex Ticker Panel (4 Cols) -->
+                <div class="lg:col-span-4 glass-panel rounded-3xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between border-b border-white/5 pb-3 mb-4">
+                            <h3 class="font-bold text-white text-base flex items-center">
+                                <i class="fas fa-globe text-swe-gold mr-2 text-sm"></i> Global Exchange Rates
+                            </h3>
+                            <span class="text-[10px] text-emerald-400 font-mono"><i class="fas fa-circle text-[8px] animate-pulse mr-1"></i> Live API</span>
+                        </div>
+
+                        <!-- Forex Rate List -->
+                        <div class="space-y-2.5 font-mono text-xs" id="forex-list">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <div class="mt-4 p-3 rounded-2xl bg-swe-blue/20 border border-swe-blue/30 text-[11px] text-slate-300 flex items-center justify-between">
+                        <span>Redemption Guarantee:</span>
+                        <span class="text-swe-gold font-bold">100% Backed by Reserves</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KEY METRICS ROW (Matching Reference Dark Cards) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                
+                <!-- Circulating Supply -->
+                <div class="glass-card rounded-2xl p-5 relative overflow-hidden transition-all">
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Circulating Supply</span>
+                        <div class="w-8 h-8 rounded-lg bg-swe-gold/10 text-swe-gold flex items-center justify-center">
+                            <i class="fas fa-vault text-xs"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <h3 class="text-2xl font-bold font-mono text-white" id="stat-supply">𝒱 100,000</h3>
+                        <p class="text-xs text-slate-400 mt-1">Nominal: <span class="text-swe-gold font-mono" id="stat-nominal">₱1,000,000</span></p>
+                    </div>
+                </div>
+
+                <!-- Reserve Treasury Pool -->
+                <div class="glass-card rounded-2xl p-5 relative overflow-hidden transition-all">
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Reserve Treasury (99.5%)</span>
+                        <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+                            <i class="fas fa-shield-halved text-xs"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <h3 class="text-2xl font-bold font-mono text-emerald-400" id="stat-reserve">₱995,000.00</h3>
+                        <p class="text-xs text-slate-400 mt-1">Liquid Backing for Redemptions</p>
+                    </div>
+                </div>
+
+                <!-- Crown Vault Revenue -->
+                <div class="glass-card rounded-2xl p-5 relative overflow-hidden transition-all">
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Crown Vault (0.5%)</span>
+                        <div class="w-8 h-8 rounded-lg bg-swe-gold/10 text-swe-gold flex items-center justify-center">
+                            <i class="fas fa-crown text-xs"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <h3 class="text-2xl font-bold font-mono text-swe-gold" id="stat-crown">₱5,000.00</h3>
+                        <p class="text-xs text-slate-400 mt-1">Sovereign Minting Seigniorage</p>
+                    </div>
+                </div>
+
+                <!-- Current Backing Health -->
+                <div class="glass-card rounded-2xl p-5 relative overflow-hidden transition-all">
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Solvency Ratio</span>
+                        <div class="w-8 h-8 rounded-lg bg-swe-blue/20 text-swe-gold flex items-center justify-center">
+                            <i class="fas fa-scale-balanced text-xs"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <h3 class="text-2xl font-bold font-mono text-white">100.0%</h3>
+                        <div class="w-full bg-white/10 h-1.5 rounded-full mt-2 overflow-hidden">
+                            <div class="bg-gradient-to-r from-swe-blue via-swe-gold to-emerald-400 h-full w-full"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- INTERACTIVE UTILITIES (Minting Simulator & Currency Converter) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6" id="sim-section">
+                
+                <!-- Minting & Burn Simulator (7 Cols) -->
+                <div class="lg:col-span-7 glass-panel rounded-3xl p-6">
+                    <div class="flex items-center justify-between border-b border-white/5 pb-4 mb-5">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-xl bg-swe-gold/10 border border-swe-gold/20 flex items-center justify-center text-swe-gold">
+                                <i class="fas fa-hammer"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-white text-lg">Royal Mint & Seigniorage Simulator</h3>
+                                <p class="text-xs text-slate-400">Option A split: 99.5% Reserve Collateral vs 0.5% Crown Cut</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-mono bg-white/5 text-swe-gold px-2.5 py-1 rounded-lg border border-white/10">Option A Engine</span>
+                    </div>
+
+                    <form id="mint-form" onsubmit="event.preventDefault(); processMinting();" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Deposit Cash in Philippine Pesos (PHP)</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 font-mono">₱</span>
+                                <input type="number" id="mint-input-php" value="1000" min="10" step="10" oninput="calculateMintBreakdown()" class="w-full pl-9 pr-20 py-3 rounded-2xl bg-swe-blue-deep/90 border border-white/10 text-white font-mono focus:border-swe-gold outline-none transition-all">
+                                <span class="absolute inset-y-0 right-0 pr-4 flex items-center text-xs text-slate-400 font-mono">PHP</span>
+                            </div>
+                        </div>
+
+                        <!-- Allocation Preview -->
+                        <div class="bg-swe-blue-deep/60 rounded-2xl p-4 border border-white/5 space-y-2.5 font-mono text-xs">
+                            <div class="flex justify-between items-center text-slate-300">
+                                <span>Varstikas Minted (1 𝒱 = ₱10):</span>
+                                <span id="calc-varstika" class="font-bold text-swe-gold text-base">100.00 𝒱</span>
+                            </div>
+                            <div class="h-[1px] bg-white/5"></div>
+                            <div class="flex justify-between items-center text-emerald-400">
+                                <span><i class="fas fa-shield mr-1.5 text-xs"></i> Reserve Collateral (99.5%):</span>
+                                <span id="calc-reserve" class="font-bold">₱995.00 PHP</span>
+                            </div>
+                            <div class="flex justify-between items-center text-swe-gold">
+                                <span><i class="fas fa-crown mr-1.5 text-xs"></i> Crown Royal Cut (0.5%):</span>
+                                <span id="calc-crown" class="font-bold">₱5.00 PHP</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 px-4 bg-swe-gold hover:bg-swe-gold-hover text-swe-blue-deep font-bold rounded-2xl shadow-lg shadow-swe-gold/15 transition-all font-mono uppercase tracking-wider flex items-center justify-center space-x-2">
+                            <i class="fas fa-coins"></i>
+                            <span>Execute Minting & Update Treasury</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Currency Converter (5 Cols) -->
+                <div class="lg:col-span-5 glass-panel rounded-3xl p-6 flex flex-col justify-between" id="converter-section">
+                    <div>
+                        <div class="flex items-center justify-between border-b border-white/5 pb-4 mb-5">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 rounded-xl bg-swe-blue/30 border border-swe-blue/40 flex items-center justify-center text-swe-gold">
+                                    <i class="fas fa-right-left"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-white text-lg">Currency Converter</h3>
+                                    <p class="text-xs text-slate-400">Instant cross-conversion rates</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Amount</label>
+                                <input type="number" id="conv-amount" value="100" oninput="convertCurrency()" class="w-full px-4 py-2.5 rounded-xl bg-swe-blue-deep/90 border border-white/10 text-white font-mono focus:border-swe-gold outline-none">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">From</label>
+                                    <select id="conv-from" onchange="convertCurrency()" class="w-full px-3 py-2.5 rounded-xl bg-swe-blue-deep/90 border border-white/10 text-white font-mono focus:border-swe-gold outline-none">
+                                        <option value="VAR">𝒱 Varstika</option>
+                                        <option value="PHP">₱ PHP</option>
+                                        <option value="USD">$ USD</option>
+                                        <option value="EUR">€ EUR</option>
+                                        <option value="GBP">£ GBP</option>
+                                        <option value="JPY">¥ JPY</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">To</label>
+                                    <select id="conv-to" onchange="convertCurrency()" class="w-full px-3 py-2.5 rounded-xl bg-swe-blue-deep/90 border border-white/10 text-white font-mono focus:border-swe-gold outline-none">
+                                        <option value="USD">$ USD</option>
+                                        <option value="VAR">𝒱 Varstika</option>
+                                        <option value="PHP">₱ PHP</option>
+                                        <option value="EUR">€ EUR</option>
+                                        <option value="GBP">£ GBP</option>
+                                        <option value="JPY">¥ JPY</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 p-4 rounded-2xl bg-swe-blue-deep/80 border border-white/10 flex justify-between items-center">
+                        <span class="text-xs text-slate-400">Calculated Output:</span>
+                        <span id="conv-result" class="text-xl font-bold font-mono text-swe-gold">--</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- LEDGER & AUDIT TRAIL -->
+            <div class="glass-panel rounded-3xl p-6" id="ledger-section">
+                <div class="flex items-center justify-between border-b border-white/5 pb-4 mb-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                            <i class="fas fa-receipt"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-white text-lg">Sovereign Treasury Audit Feed</h3>
+                            <p class="text-xs text-slate-400">Transparent historical record of minting and reserve allocation</p>
+                        </div>
+                    </div>
+                    <button onclick="resetLedger()" class="text-xs text-slate-400 hover:text-red-400 transition-colors">Reset History</button>
+                </div>
+
+                <div class="space-y-2.5 max-h-[250px] overflow-y-auto pr-2" id="ledger-list">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- FOOTER -->
+            <footer class="pt-4 border-t border-white/5 text-center text-xs text-slate-500 flex flex-col sm:flex-row justify-between items-center gap-2">
+                <p>© Royal Treasury of Varstika — Option A Monetary Standard</p>
+                <p class="font-mono text-[11px]">Powered by Live Global Forex Feeds</p>
+            </footer>
+
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        const PEG_PHP = 10.00;
+        const CROWN_CUT = 0.005; // 0.5%
+        const RESERVE_CUT = 0.995; // 99.5%
+
+        let state = {
+            circulatingSupply: 100000,
+            reservePHP: 995000.00,
+            crownPHP: 5000.00,
+            phpToUsd: 0.0172,
+            phpToEur: 0.0158,
+            phpToGbp: 0.0135,
+            phpToJpy: 2.62,
+            lastUpdated: null,
+            ledger: []
+        };
+
+        function loadState() {
+            const saved = localStorage.getItem('varstika_dashboard_state');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    state.circulatingSupply = parsed.circulatingSupply || 100000;
+                    state.reservePHP = parsed.reservePHP || 995000.00;
+                    state.crownPHP = parsed.crownPHP || 5000.00;
+                    state.ledger = parsed.ledger || [];
+                } catch(e) { console.error(e); }
+            }
+            if (state.ledger.length === 0) {
+                state.ledger.push({
+                    id: Date.now(),
+                    title: "Genesis Treasury Launch",
+                    details: "Initial issue: 100,000 𝒱 with ₱995,000.00 physical reserve.",
+                    time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})
+                });
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem('varstika_dashboard_state', JSON.stringify({
+                circulatingSupply: state.circulatingSupply,
+                reservePHP: state.reservePHP,
+                crownPHP: state.crownPHP,
+                ledger: state.ledger
+            }));
+        }
+
+        async function fetchForexRates(manual = false) {
+            const icon = document.getElementById('refresh-icon');
+            if(icon) icon.classList.add('animate-spin');
+
+            try {
+                const res = await fetch('https://open.er-api.com/v6/latest/PHP');
+                const data = await res.json();
+                if(data && data.rates) {
+                    state.phpToUsd = data.rates.USD || state.phpToUsd;
+                    state.phpToEur = data.rates.EUR || state.phpToEur;
+                    state.phpToGbp = data.rates.GBP || state.phpToGbp;
+                    state.phpToJpy = data.rates.JPY || state.phpToJpy;
+                    state.lastUpdated = new Date();
+                }
+            } catch(e) {
+                console.warn("Forex API fallback active", e);
+            } finally {
+                if(icon) icon.classList.remove('animate-spin');
+                updateUI();
+                drawWaveChart();
+            }
+        }
+
+        function updateUI() {
+            const usdVal = PEG_PHP * state.phpToUsd;
+            const eurVal = PEG_PHP * state.phpToEur;
+            const gbpVal = PEG_PHP * state.phpToGbp;
+            const jpyVal = PEG_PHP * state.phpToJpy;
+
+            document.getElementById('hero-usd').textContent = `$${usdVal.toFixed(4)}`;
+            document.getElementById('hero-eur').textContent = `€${eurVal.toFixed(4)}`;
+            document.getElementById('hero-usd-php').textContent = `1 USD = ${(1 / state.phpToUsd).toFixed(2)} PHP`;
+
+            document.getElementById('stat-supply').textContent = `𝒱 ${state.circulatingSupply.toLocaleString()}`;
+            document.getElementById('stat-nominal').textContent = `₱${(state.circulatingSupply * PEG_PHP).toLocaleString(undefined, {minimumFractionDigits:2})}`;
+            document.getElementById('stat-reserve').textContent = `₱${state.reservePHP.toLocaleString(undefined, {minimumFractionDigits:2})}`;
+            document.getElementById('stat-crown').textContent = `₱${state.crownPHP.toLocaleString(undefined, {minimumFractionDigits:2})}`;
+
+            // Populate Forex List
+            const rates = [
+                { name: 'US Dollar', code: 'USD', symbol: '$', val: usdVal },
+                { name: 'Euro', code: 'EUR', symbol: '€', val: eurVal },
+                { name: 'British Pound', code: 'GBP', symbol: '£', val: gbpVal },
+                { name: 'Japanese Yen', code: 'JPY', symbol: '¥', val: jpyVal }
+            ];
+
+            document.getElementById('forex-list').innerHTML = rates.map(r => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/5">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-6 h-6 rounded-lg bg-swe-blue/40 text-swe-gold flex items-center justify-center font-bold text-[10px]">${r.code}</span>
+                        <div>
+                            <div class="text-white font-bold">${r.name}</div>
+                            <div class="text-[10px] text-slate-400">1 𝒱 Value</div>
+                        </div>
+                    </div>
+                    <div class="text-right font-bold text-swe-gold">
+                        ${r.symbol}${r.val.toFixed(4)}
+                    </div>
+                </div>
+            `).join('');
+
+            const now = state.lastUpdated ? state.lastUpdated.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'}) : 'Just now';
+            document.getElementById('last-updated-time').textContent = `Updated: ${now}`;
+
+            calculateMintBreakdown();
+            convertCurrency();
+            renderLedger();
+        }
+
+        function calculateMintBreakdown() {
+            const php = parseFloat(document.getElementById('mint-input-php').value) || 0;
+            const varstikas = php / PEG_PHP;
+            const reserve = php * RESERVE_CUT;
+            const crown = php * CROWN_CUT;
+
+            document.getElementById('calc-varstika').textContent = `${varstikas.toLocaleString(undefined, {minimumFractionDigits:2})} 𝒱`;
+            document.getElementById('calc-reserve').textContent = `₱${reserve.toLocaleString(undefined, {minimumFractionDigits:2})} PHP`;
+            document.getElementById('calc-crown').textContent = `₱${crown.toLocaleString(undefined, {minimumFractionDigits:2})} PHP`;
+        }
+
+        function processMinting() {
+            const php = parseFloat(document.getElementById('mint-input-php').value) || 0;
+            if(php <= 0) return;
+
+            const varstikas = php / PEG_PHP;
+            const reserve = php * RESERVE_CUT;
+            const crown = php * CROWN_CUT;
+
+            state.circulatingSupply += varstikas;
+            state.reservePHP += reserve;
+            state.crownPHP += crown;
+
+            state.ledger.unshift({
+                id: Date.now(),
+                title: `Minted ${varstikas.toFixed(2)} 𝒱`,
+                details: `Deposited ₱${php.toLocaleString()} PHP → Reserve: +₱${reserve.toFixed(2)} | Crown: +₱${crown.toFixed(2)}`,
+                time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})
+            });
+
+            saveState();
+            updateUI();
+        }
+
+        function convertCurrency() {
+            const amt = parseFloat(document.getElementById('conv-amount').value) || 0;
+            const from = document.getElementById('conv-from').value;
+            const to = document.getElementById('conv-to').value;
+
+            let phpVal = 0;
+            if(from === 'VAR') phpVal = amt * PEG_PHP;
+            else if(from === 'PHP') phpVal = amt;
+            else if(from === 'USD') phpVal = amt / state.phpToUsd;
+            else if(from === 'EUR') phpVal = amt / state.phpToEur;
+            else if(from === 'GBP') phpVal = amt / state.phpToGbp;
+            else if(from === 'JPY') phpVal = amt / state.phpToJpy;
+
+            let out = 0, sym = '';
+            if(to === 'VAR') { out = phpVal / PEG_PHP; sym = '𝒱 '; }
+            else if(to === 'PHP') { out = phpVal; sym = '₱ '; }
+            else if(to === 'USD') { out = phpVal * state.phpToUsd; sym = '$ '; }
+            else if(to === 'EUR') { out = phpVal * state.phpToEur; sym = '€ '; }
+            else if(to === 'GBP') { out = phpVal * state.phpToGbp; sym = '£ '; }
+            else if(to === 'JPY') { out = phpVal * state.phpToJpy; sym = '¥ '; }
+
+            document.getElementById('conv-result').textContent = `${sym}${out.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:4})}`;
+        }
+
+        function renderLedger() {
+            const list = document.getElementById('ledger-list');
+            list.innerHTML = state.ledger.map(item => `
+                <div class="p-3 rounded-2xl bg-white/5 border border-white/5 flex justify-between items-center text-xs font-mono">
+                    <div>
+                        <div class="font-bold text-white">${item.title}</div>
+                        <div class="text-[11px] text-slate-400 font-sans">${item.details}</div>
+                    </div>
+                    <span class="text-[10px] text-slate-500">${item.time}</span>
+                </div>
+            `).join('');
+        }
+
+        function resetLedger() {
+            if(confirm("Reset historical ledger?")) {
+                localStorage.removeItem('varstika_dashboard_state');
+                state.circulatingSupply = 100000;
+                state.reservePHP = 995000.00;
+                state.crownPHP = 5000.00;
+                state.ledger = [];
+                loadState();
+                updateUI();
+            }
+        }
+
+        // Draw Canvas Smooth Wave Chart (Matching image design reference)
+        function drawWaveChart() {
+            const canvas = document.getElementById('waveChart');
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+
+            const w = canvas.width;
+            const h = canvas.height;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Wave Line 1 (Swedish Gold)
+            ctx.beginPath();
+            ctx.moveTo(0, h * 0.6);
+            ctx.bezierCurveTo(w * 0.25, h * 0.2, w * 0.5, h * 0.8, w * 0.75, h * 0.3);
+            ctx.bezierCurveTo(w * 0.85, h * 0.1, w * 0.95, h * 0.4, w, h * 0.25);
+            ctx.strokeStyle = '#FFCD00';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Gradient fill under gold line
+            const grad = ctx.createLinearGradient(0, 0, 0, h);
+            grad.addColorStop(0, 'rgba(255, 205, 0, 0.25)');
+            grad.addColorStop(1, 'rgba(255, 205, 0, 0.0)');
+            ctx.lineTo(w, h);
+            ctx.lineTo(0, h);
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // Wave Line 2 (Swedish Blue)
+            ctx.beginPath();
+            ctx.moveTo(0, h * 0.8);
+            ctx.bezierCurveTo(w * 0.3, h * 0.9, w * 0.6, h * 0.4, w, h * 0.6);
+            ctx.strokeStyle = 'rgba(0, 82, 180, 0.8)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([4, 4]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        function scrollToSection(id) {
+            document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function startMidnightTimer() {
+            setInterval(() => {
+                const now = new Date();
+                const midnight = new Date(now);
+                midnight.setHours(24, 0, 0, 0);
+                const diff = midnight - now;
+
+                const hrs = Math.floor(diff / 3600000);
+                const mins = Math.floor((diff % 3600000) / 60000);
+                const secs = Math.floor((diff % 60000) / 1000);
+
+                document.getElementById('countdown-clock').textContent = 
+                    `${String(hrs).padStart(2,'0')}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+            }, 1000);
+        }
+
+        window.onload = function() {
+            loadState();
+            fetchForexRates();
+            startMidnightTimer();
+            window.addEventListener('resize', drawWaveChart);
+        };
+    </script>
+</body>
+</html>
